@@ -193,7 +193,11 @@ function getTransactionsData(ss) {
     if (!row[0]) continue;
 
     const totalAkhir = Number(row[6]) || 0;
-    totalOmzet += totalAkhir;
+    const metode = String(row[9] || "Tunai");
+    const isVoid = metode.indexOf("[DIBATALKAN]") !== -1 || metode.indexOf("[VOID]") !== -1;
+    if (!isVoid) {
+      totalOmzet += totalAkhir;
+    }
 
     let itemsParsed = [];
     if (row[10]) {
@@ -212,8 +216,10 @@ function getTransactionsData(ss) {
       total: totalAkhir,
       bayar: Number(row[7]) || 0,
       kembalian: Number(row[8]) || 0,
-      metode: String(row[9] || "Tunai"),
-      items: itemsParsed
+      metode: metode,
+      items: itemsParsed,
+      isVoid: isVoid,
+      status: isVoid ? "DIBATALKAN" : "SELESAI"
     });
   }
 
@@ -316,6 +322,8 @@ function doPost(e) {
       return handleSaveRab(ss, postData);
     } else if (action === "delete_rab") {
       return handleDeleteRab(ss, postData);
+    } else if (action === "void_transaction") {
+      return handleVoidTransaction(ss, postData);
     } else {
       return handleCheckout(ss, postData);
     }
@@ -753,6 +761,93 @@ function handlePayDebt(ss, payload) {
   }
 
   return createJsonResponse({ status: "error", message: `Transaksi ${transactionId} tidak ditemukan.` });
+}
+
+/**
+ * Handle Batalkan / Void Transaksi (Kasir Keliru / Uji Coba)
+ * - Menandai transaksi di sheet 'Transaksi' menjadi [DIBATALKAN]
+ * - Mengembalikan stok barang yang terjual ke sheet 'Produk'
+ * - Mencatat ke 'Log_Stok'
+ */
+function handleVoidTransaction(ss, payload) {
+  const { transactionId, reason, items } = payload;
+  const sheetTransaksi = ss.getSheetByName("Transaksi");
+  const sheetProduk = ss.getSheetByName("Produk");
+  if (!sheetTransaksi) throw new Error("Sheet Transaksi tidak ditemukan.");
+
+  const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || "Asia/Jakarta", "yyyy-MM-dd HH:mm:ss");
+  const values = sheetTransaksi.getDataRange().getValues();
+  let found = false;
+  let trxItems = items || [];
+
+  for (let r = 1; r < values.length; r++) {
+    if (String(values[r][0]).trim() === String(transactionId).trim()) {
+      found = true;
+      const oldMetode = String(values[r][9] || "");
+      if (oldMetode.indexOf("[DIBATALKAN]") !== -1 || oldMetode.indexOf("[VOID]") !== -1) {
+        return createJsonResponse({ status: "error", message: `Transaksi ${transactionId} sudah dibatalkan sebelumnya.` });
+      }
+
+      // Tandai metode pembayaran menjadi [DIBATALKAN]
+      const newMetode = `[DIBATALKAN] ${oldMetode} (Alasan: ${reason || "Keliru/Coba-coba"} - ${nowStr})`;
+      sheetTransaksi.getRange(r + 1, 10).setValue(newMetode);
+
+      // Ambil items dari row jika payload tidak menyertakan
+      if ((!trxItems || !trxItems.length) && values[r][10]) {
+        try {
+          trxItems = JSON.parse(values[r][10]);
+        } catch (e) {}
+      }
+      break;
+    }
+  }
+
+  if (!found) {
+    return createJsonResponse({ status: "error", message: `Transaksi ${transactionId} tidak ditemukan.` });
+  }
+
+  // Kembalikan stok produk jika sheetProduk ada dan ada item fisik
+  if (sheetProduk && trxItems && trxItems.length) {
+    const prodValues = sheetProduk.getDataRange().getValues();
+    const idToRow = {};
+    for (let p = 1; p < prodValues.length; p++) {
+      idToRow[String(prodValues[p][0]).trim()] = {
+        row: p + 1,
+        nama: String(prodValues[p][1]),
+        currentStock: Number(prodValues[p][4]) || 0
+      };
+    }
+
+    trxItems.forEach(it => {
+      if (it.isJasa || (it.id && String(it.id).startsWith("jasa_"))) return;
+      const prodInfo = idToRow[String(it.id).trim()];
+      if (prodInfo) {
+        const qtyRestore = Number(it.qty) || 0;
+        if (qtyRestore > 0) {
+          const oldStock = prodInfo.currentStock;
+          const newStock = oldStock + qtyRestore;
+          sheetProduk.getRange(prodInfo.row, 5).setValue(newStock);
+          prodInfo.currentStock = newStock; // update in memory
+
+          logStockChange(ss, {
+            waktu: nowStr,
+            id: it.id,
+            nama: it.nama || prodInfo.nama,
+            stokLama: oldStock,
+            perubahan: qtyRestore,
+            stokBaru: newStock,
+            keterangan: `Void Trx ${transactionId}: ${reason || "Pembatalan Transaksi"}`
+          });
+        }
+      }
+    });
+  }
+
+  return createJsonResponse({
+    status: "success",
+    message: `Transaksi ${transactionId} berhasil dibatalkan dan stok dikembalikan.`,
+    transactionId: transactionId
+  });
 }
 
 /**
