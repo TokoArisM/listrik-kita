@@ -1,4 +1,4 @@
-const CACHE_NAME = 'listrik-kita-pos-v53';
+const CACHE_NAME = 'listrik-kita-pos-v54';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS_TO_CACHE = [
   './manifest.json',
   './tailwind.min.js',
   './lucide.min.js',
+  './html5-qrcode.min.js',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
@@ -22,7 +23,7 @@ self.addEventListener('message', (event) => {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[Service Worker] Caching app shell (v53 - Modul Pembelian Faktur & Buku Hutang Supplier)...');
+      console.log('[Service Worker] Caching app shell (v54 - Perbaikan Scanner Barcode Kamera Tablet & Input Produk)...');
       return cache.addAll(ASSETS_TO_CACHE).catch(err => {
         console.warn('[Service Worker] Partial cache failure:', err);
       });

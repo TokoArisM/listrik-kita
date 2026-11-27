@@ -17,6 +17,7 @@
   <!-- Tailwind CSS & Lucide Icons (File Lokal - Tidak Butuh Internet untuk Tampil) -->
   <script src="tailwind.min.js"></script>
   <script src="lucide.min.js"></script>
+  <script src="html5-qrcode.min.js"></script>
 
   <style>
     /* Styling scrollbar & touch */
@@ -550,21 +551,31 @@
   <!-- ========================================================================= -->
   <!-- MODAL: BARCODE SCANNER KAMERA                                             -->
   <!-- ========================================================================= -->
-  <div id="scannerModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+  <div id="scannerModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[70] hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
       <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
         <h3 class="font-bold text-sm flex items-center gap-2">
           <i data-lucide="scan-barcode" class="w-4 h-4 text-amber-400"></i>
-          Scan Barcode Produk
+          <span id="scannerModalTitle">Scan Barcode Produk</span>
         </h3>
-        <button onclick="BarcodeService.stopScanner()" class="text-slate-400 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button id="btnSwitchCamera" type="button" onclick="BarcodeService.switchCamera()" class="p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition" title="Ganti Kamera Tablet">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="BarcodeService.stopScanner()" class="p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
       </div>
       <div class="p-4 flex flex-col items-center">
-        <div id="reader" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[260px] flex items-center justify-center"></div>
-        <p class="text-[11px] text-slate-500 mt-2 text-center">
-          Arahkan kamera ke barcode/QR produk toko. Produk akan otomatis masuk ke keranjang.
+        <!-- Pilihan Kamera jika tablet memiliki lebih dari 1 kamera -->
+        <div id="cameraSelectContainer" class="w-full mb-2.5 hidden">
+          <select id="cameraSelect" onchange="BarcodeService.changeCamera(this.value)" class="w-full text-xs bg-slate-100 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 outline-none font-medium">
+          </select>
+        </div>
+        <div id="reader" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[250px] flex items-center justify-center relative"></div>
+        <p id="scannerInstruction" class="text-[11px] text-slate-500 mt-2.5 text-center leading-relaxed">
+          Arahkan kamera ke barcode produk. Pastikan cahaya cukup dan barcode berada di dalam kotak.
         </p>
       </div>
     </div>
@@ -709,8 +720,9 @@
                 placeholder="Contoh: P009 atau scan barcode" 
                 class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
               />
-              <button type="button" onclick="BarcodeService.toggleScannerForInput()" class="px-3 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg font-bold">
-                Scan
+              <button type="button" onclick="BarcodeService.toggleScannerForInput('pfId')" class="px-3 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg font-bold flex items-center gap-1.5 shrink-0 transition" title="Scan Barcode Kamera">
+                <i data-lucide="scan-barcode" class="w-4 h-4"></i>
+                <span>Scan</span>
               </button>
             </div>
           </div>
@@ -988,7 +1000,7 @@
           <label class="block font-bold text-slate-700 mb-1">Versi Aplikasi (PWA):</label>
           <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
             <div>
-              <div class="font-bold text-slate-800">Versi Aktif: <span class="font-mono text-blue-700" id="currentAppVersion">v53</span></div>
+              <div class="font-bold text-slate-800">Versi Aktif: <span class="font-mono text-blue-700" id="currentAppVersion">v54</span></div>
               <p class="text-[11px] text-slate-400 mt-0.5">Otomatis update tanpa perlu install ulang APK/PWA.</p>
             </div>
             <button type="button" onclick="App.checkAppUpdate(true)" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold text-xs flex items-center gap-1 shadow-sm transition">
@@ -1711,7 +1723,13 @@
             <div class="p-2.5 bg-white border border-slate-200 rounded-xl space-y-2">
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
                 <div class="sm:col-span-6">
-                  <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Pilih Produk dari Katalog:</label>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="block text-[10px] font-bold text-slate-500">Pilih Produk dari Katalog:</label>
+                    <button type="button" onclick="BarcodeService.toggleScannerForPurchase()" class="text-[10px] text-emerald-700 hover:text-emerald-900 font-bold flex items-center gap-1 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 hover:bg-emerald-100 transition" title="Scan Barcode Barang Masuk">
+                      <i data-lucide="scan-barcode" class="w-3 h-3"></i>
+                      <span>Scan Barcode</span>
+                    </button>
+                  </div>
                   <select id="pcfItemSelect" onchange="PurchasesManager.onProductSelectChange()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white font-semibold outline-none focus:ring-2 focus:ring-emerald-500 text-xs">
                     <option value="">-- Pilih Produk --</option>
                   </select>
@@ -2756,6 +2774,35 @@
       html5QrCode: null,
       isScanning: false,
       targetInputId: null,
+      cameras: [],
+      currentCameraIndex: 0,
+      audioCtx: null,
+
+      playBeep() {
+        try {
+          if (!this.audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) this.audioCtx = new AudioContext();
+          }
+          if (this.audioCtx) {
+            const ctx = this.audioCtx;
+            if (ctx.state === 'suspended') ctx.resume();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            gain.gain.setValueAtTime(0.15, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.15);
+          }
+        } catch (e) {}
+        if (navigator.vibrate) {
+          try { navigator.vibrate(80); } catch (e) {}
+        }
+      },
 
       async toggleScanner() {
         this.targetInputId = null;
@@ -2766,8 +2813,13 @@
         }
       },
 
-      async toggleScannerForInput() {
-        this.targetInputId = "pfId";
+      async toggleScannerForInput(inputId = "pfId") {
+        this.targetInputId = inputId;
+        this.startScanner();
+      },
+
+      async toggleScannerForPurchase() {
+        this.targetInputId = "PURCHASE_SCAN";
         this.startScanner();
       },
 
@@ -2775,16 +2827,35 @@
         if (window.Html5Qrcode) return;
         return new Promise((resolve, reject) => {
           const s = document.createElement("script");
-          s.src = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
+          s.src = "./html5-qrcode.min.js";
           s.onload = resolve;
-          s.onerror = reject;
+          s.onerror = () => {
+            const fallback = document.createElement("script");
+            fallback.src = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
+            fallback.onload = resolve;
+            fallback.onerror = reject;
+            document.head.appendChild(fallback);
+          };
           document.head.appendChild(s);
         });
       },
 
-      async startScanner() {
+      async startScanner(preferredCameraId = null) {
         const modal = document.getElementById("scannerModal");
-        modal.classList.remove("hidden");
+        if (modal) modal.classList.remove("hidden");
+
+        const titleEl = document.getElementById("scannerModalTitle");
+        const instrEl = document.getElementById("scannerInstruction");
+        if (this.targetInputId === "pfId") {
+          if (titleEl) titleEl.textContent = "Scan Barcode Produk Baru";
+          if (instrEl) instrEl.textContent = "Arahkan kamera ke barcode barang. Kode barcode otomatis tersalin ke form produk baru.";
+        } else if (this.targetInputId === "PURCHASE_SCAN") {
+          if (titleEl) titleEl.textContent = "Scan Barang Masuk Supplier";
+          if (instrEl) instrEl.textContent = "Arahkan kamera ke barcode barang masuk untuk memilih produk di faktur pembelian.";
+        } else {
+          if (titleEl) titleEl.textContent = "Scan Barcode Kasir";
+          if (instrEl) instrEl.textContent = "Arahkan kamera tablet ke barcode produk toko. Produk otomatis masuk ke keranjang kasir.";
+        }
 
         try {
           await this.loadScannerScript();
@@ -2792,55 +2863,191 @@
             this.html5QrCode = new Html5Qrcode("reader");
           }
 
+          if (this.isScanning) {
+            try { await this.html5QrCode.stop(); } catch(e) {}
+            this.isScanning = false;
+          }
+
+          try {
+            this.cameras = await Html5Qrcode.getCameras();
+          } catch(e) {
+            this.cameras = [];
+          }
+
+          const camSelectContainer = document.getElementById("cameraSelectContainer");
+          const camSelect = document.getElementById("cameraSelect");
+
+          let selectedCameraConfig = { facingMode: "environment" };
+
+          if (this.cameras && this.cameras.length > 0) {
+            if (camSelect && camSelectContainer) {
+              camSelect.innerHTML = this.cameras.map((c, i) => 
+                `<option value="${c.id}">${c.label || `Kamera ${i + 1}`}</option>`
+              ).join("");
+              if (this.cameras.length > 1) {
+                camSelectContainer.classList.remove("hidden");
+              } else {
+                camSelectContainer.classList.add("hidden");
+              }
+            }
+
+            if (preferredCameraId) {
+              selectedCameraConfig = preferredCameraId;
+              const idx = this.cameras.findIndex(c => c.id === preferredCameraId);
+              if (idx !== -1) this.currentCameraIndex = idx;
+            } else {
+              const backCamIndex = this.cameras.findIndex(c => 
+                /back|rear|environment|belakang|main/i.test(c.label || "")
+              );
+              if (backCamIndex !== -1) {
+                this.currentCameraIndex = backCamIndex;
+                selectedCameraConfig = this.cameras[backCamIndex].id;
+              } else {
+                this.currentCameraIndex = this.cameras.length - 1;
+                selectedCameraConfig = this.cameras[this.currentCameraIndex].id;
+              }
+            }
+            if (camSelect) camSelect.value = typeof selectedCameraConfig === "string" ? selectedCameraConfig : (this.cameras[this.currentCameraIndex]?.id || "");
+          }
+
           this.isScanning = true;
-          const config = { fps: 10, qrbox: { width: 250, height: 180 } };
+          const config = {
+            fps: 15,
+            qrbox: (vfWidth, vfHeight) => {
+              const w = Math.min(vfWidth * 0.85, 320);
+              const h = Math.min(vfHeight * 0.55, 180);
+              return { width: Math.floor(w), height: Math.floor(h) };
+            },
+            aspectRatio: 1.0,
+            experimentalFeatures: {
+              useBarCodeDetectorIfSupported: true
+            }
+          };
 
           await this.html5QrCode.start(
-            { facingMode: "environment" },
+            selectedCameraConfig,
             config,
             (decodedText) => {
               this.onScanSuccess(decodedText);
             },
-            () => {} // scan fail ignore
+            () => {}
           );
+
+          if (window.lucide) lucide.createIcons();
         } catch (err) {
           console.error("Scanner Error:", err);
-          UI.toast("Gagal membuka kamera: " + err.message, "error");
+          if (preferredCameraId || (this.cameras && this.cameras.length > 0)) {
+            try {
+              await this.html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 260, height: 160 } },
+                (decodedText) => this.onScanSuccess(decodedText),
+                () => {}
+              );
+              this.isScanning = true;
+              return;
+            } catch (err2) {
+              console.error("Fallback Scanner Error:", err2);
+            }
+          }
+          UI.toast("Gagal membuka kamera: " + (err.message || "Izin kamera ditolak"), "error");
           this.stopScanner();
         }
       },
 
+      async switchCamera() {
+        if (!this.cameras || this.cameras.length <= 1) {
+          UI.toast("Hanya 1 kamera terdeteksi di perangkat ini.", "info");
+          return;
+        }
+        this.currentCameraIndex = (this.currentCameraIndex + 1) % this.cameras.length;
+        const nextCam = this.cameras[this.currentCameraIndex];
+        UI.toast(`Beralih ke: ${nextCam.label || 'Kamera ' + (this.currentCameraIndex + 1)}`, "info");
+        await this.startScanner(nextCam.id);
+      },
+
+      async changeCamera(cameraId) {
+        if (!cameraId) return;
+        await this.startScanner(cameraId);
+      },
+
       stopScanner() {
+        const modal = document.getElementById("scannerModal");
+        if (modal) modal.classList.add("hidden");
+
         if (this.html5QrCode && this.isScanning) {
           this.html5QrCode.stop().then(() => {
             this.isScanning = false;
-            document.getElementById("scannerModal").classList.add("hidden");
           }).catch(() => {
             this.isScanning = false;
-            document.getElementById("scannerModal").classList.add("hidden");
           });
         } else {
-          document.getElementById("scannerModal").classList.add("hidden");
+          this.isScanning = false;
         }
+        this.targetInputId = null;
       },
 
       onScanSuccess(decodedText) {
-        const code = decodedText.trim();
+        const code = String(decodedText || "").trim();
+        if (!code) return;
         console.log("Scanned Code:", code);
 
-        // Jika scanner dipanggil untuk input kode di form tambah produk
-        if (this.targetInputId) {
-          const inp = document.getElementById(this.targetInputId);
-          if (inp) inp.value = code;
-          UI.toast("Barcode tersalin: " + code, "success");
+        this.playBeep();
+
+        // 1. Jika scanner dipanggil untuk input di form tambah produk baru
+        if (this.targetInputId === "pfId") {
+          const inp = document.getElementById("pfId");
+          if (inp) {
+            inp.value = code;
+            inp.dispatchEvent(new Event("input", { bubbles: true }));
+            inp.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+          UI.toast(`Barcode '${code}' berhasil disalin ke form!`, "success");
           this.stopScanner();
           return;
         }
 
-        // Mode kasir: cari produk berdasarkan ID atau nama persis
+        // 2. Jika scanner dipanggil saat input faktur pembelian supplier
+        if (this.targetInputId === "PURCHASE_SCAN") {
+          this.stopScanner();
+          const product = State.products.find(p => 
+            String(p.id).toLowerCase() === code.toLowerCase() || 
+            String(p.nama).toLowerCase() === code.toLowerCase()
+          );
+          if (product) {
+            const select = document.getElementById("pcfItemSelect");
+            if (select) {
+              select.value = product.id;
+              if (window.PurchasesManager) PurchasesManager.onProductSelectChange();
+              UI.toast(`Produk '${product.nama}' berhasil dipilih`, "success");
+            }
+          } else {
+            setTimeout(() => {
+              if (confirm(`Barcode '${code}' belum terdaftar di katalog produk toko!\n\nApakah Anda ingin menambahkan '${code}' sebagai PRODUK BARU sekarang?`)) {
+                ProductManager.openModal(null, code);
+              }
+            }, 150);
+          }
+          return;
+        }
+
+        // 3. Jika scanner dipanggil untuk input field lain secara generik
+        if (this.targetInputId) {
+          const inp = document.getElementById(this.targetInputId);
+          if (inp) {
+            inp.value = code;
+            inp.dispatchEvent(new Event("input", { bubbles: true }));
+            inp.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+          UI.toast(`Barcode tersalin: ${code}`, "success");
+          this.stopScanner();
+          return;
+        }
+
+        // 4. Mode POS Kasir: cari produk berdasarkan ID/barcode atau nama
         const product = State.products.find(p => 
-          p.id.toLowerCase() === code.toLowerCase() || 
-          p.nama.toLowerCase().includes(code.toLowerCase())
+          String(p.id).toLowerCase() === code.toLowerCase() || 
+          String(p.nama).toLowerCase() === code.toLowerCase()
         );
 
         if (product) {
@@ -2848,7 +3055,16 @@
           UI.toast(`Produk ter-scan: ${product.nama}`, "success");
           this.stopScanner();
         } else {
-          UI.toast(`Kode '${code}' tidak ditemukan di katalog produk!`, "error");
+          // Barcode belum ada di katalog -> Beri konfirmasi langsung tambah produk
+          this.stopScanner();
+          setTimeout(() => {
+            const tambah = confirm(
+              `Barcode '${code}' belum terdaftar di katalog produk toko!\n\nApakah Anda ingin mendaftarkan '${code}' sebagai PRODUK BARU sekarang?`
+            );
+            if (tambah) {
+              ProductManager.openModal(null, code);
+            }
+          }, 150);
         }
       }
     };
@@ -8047,7 +8263,7 @@
         }
       },
 
-      openModal(productId = null) {
+      openModal(productId = null, prefilledBarcode = null) {
         this.editingId = productId;
         const title = document.getElementById("productFormTitle");
         const pfId = document.getElementById("pfId");
@@ -8093,7 +8309,7 @@
             this.removePhoto();
           }
         } else {
-          if (title) title.textContent = "Tambah Produk Baru";
+          if (title) title.textContent = prefilledBarcode ? "Tambah Produk Baru (Scan Barcode)" : "Tambah Produk Baru";
           let maxPidNum = 0;
           (State.products || []).forEach(p => {
             const match = String(p.id || "").match(/^P(\d+)$/i);
@@ -8103,10 +8319,13 @@
             }
           });
           if (pfId) {
-            pfId.value = "P" + String(maxPidNum + 1).padStart(3, '0');
+            pfId.value = prefilledBarcode ? String(prefilledBarcode).trim() : ("P" + String(maxPidNum + 1).padStart(3, '0'));
             pfId.readOnly = false;
           }
-          if (pfNama) pfNama.value = "";
+          if (pfNama) {
+            pfNama.value = "";
+            setTimeout(() => pfNama.focus(), 250);
+          }
           this.setupCategoryAndUnitOptions("Lampu", "pcs");
           if (pfHargaModal) pfHargaModal.value = "";
           if (pfHarga) pfHarga.value = "";
