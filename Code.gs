@@ -98,6 +98,28 @@ function setupDatabase() {
       "UpdatedAt"
     ]);
   }
+
+  // 5. Setup Sheet Pembelian (Faktur Pembelian & Buku Hutang Supplier)
+  let sheetPembelian = ss.getSheetByName("Pembelian");
+  if (!sheetPembelian) {
+    sheetPembelian = ss.insertSheet("Pembelian");
+    sheetPembelian.appendRow([
+      "No Pembelian", 
+      "Tanggal", 
+      "No Faktur Supplier", 
+      "Nama Supplier", 
+      "Kontak Sales", 
+      "Total Tagihan", 
+      "Status Bayar", 
+      "Jatuh Tempo", 
+      "Sudah Dibayar", 
+      "Sisa Hutang", 
+      "Items JSON", 
+      "Catatan", 
+      "UpdatedAt"
+    ]);
+    sheetPembelian.getRange(1, 1, 1, 13).setFontWeight("bold").setBackground("#dcfce7");
+  }
 }
 
 /**
@@ -106,6 +128,7 @@ function setupDatabase() {
  * - ?action=transactions (daftar riwayat transaksi)
  * - ?action=returns (daftar riwayat retur & klaim garansi)
  * - ?action=rabs (daftar riwayat penawaran RAB)
+ * - ?action=purchases (daftar faktur pembelian & hutang supplier)
  */
 function doGet(e) {
   try {
@@ -126,6 +149,8 @@ function doGet(e) {
       return getReturnsData(ss);
     } else if (action === "rabs") {
       return getRabsData(ss);
+    } else if (action === "purchases") {
+      return getPurchasesData(ss);
     }
 
     // Default: Ambil data produk
@@ -324,6 +349,12 @@ function doPost(e) {
       return handleDeleteRab(ss, postData);
     } else if (action === "void_transaction") {
       return handleVoidTransaction(ss, postData);
+    } else if (action === "save_purchase") {
+      return handleSavePurchase(ss, postData);
+    } else if (action === "pay_supplier_debt") {
+      return handlePaySupplierDebt(ss, postData);
+    } else if (action === "delete_purchase") {
+      return handleDeletePurchase(ss, postData);
     } else {
       return handleCheckout(ss, postData);
     }
@@ -1144,6 +1175,264 @@ function handleDeleteRab(ss, data) {
   }
 
   return createJsonResponse({ status: "error", message: `RAB ${id} tidak ditemukan di Google Sheets.` });
+}
+
+/**
+ * getPurchasesData() - Mengambil riwayat faktur pembelian & rekap hutang supplier
+ */
+function getPurchasesData(ss) {
+  let sheetPembelian = ss.getSheetByName("Pembelian");
+  if (!sheetPembelian) {
+    return createJsonResponse({ 
+      status: "success", 
+      data: [], 
+      summary: { totalHutang: 0, countHutang: 0, dueThisWeek: 0, count: 0 } 
+    });
+  }
+
+  const lastRow = sheetPembelian.getLastRow();
+  if (lastRow <= 1) {
+    return createJsonResponse({ 
+      status: "success", 
+      data: [], 
+      summary: { totalHutang: 0, countHutang: 0, dueThisWeek: 0, count: 0 } 
+    });
+  }
+
+  const values = sheetPembelian.getDataRange().getValues();
+  const purchases = [];
+  let totalHutang = 0;
+  let countHutang = 0;
+  let dueThisWeek = 0;
+  const now = new Date();
+  const sevenDaysAhead = new Date(now.getTime() + (7 * 24 * 60 * 60 * 1000));
+
+  for (let r = values.length - 1; r >= 1; r--) {
+    const row = values[r];
+    if (!row[0]) continue;
+
+    const totalTagihan = Number(row[5]) || 0;
+    const sudahDibayar = Number(row[8]) || 0;
+    const sisaHutang = (row[9] !== undefined && row[9] !== "") ? Number(row[9]) : Math.max(0, totalTagihan - sudahDibayar);
+    const statusBayar = String(row[6] || (sisaHutang <= 0 ? "Lunas" : "Tempo"));
+
+    if (sisaHutang > 0) {
+      totalHutang += sisaHutang;
+      countHutang++;
+
+      if (row[7] && row[7] !== "-") {
+        const dJatuh = new Date(row[7]);
+        if (!isNaN(dJatuh.getTime()) && dJatuh <= sevenDaysAhead) {
+          dueThisWeek++;
+        }
+      }
+    }
+
+    let itemsParsed = [];
+    if (row[10]) {
+      try {
+        itemsParsed = JSON.parse(row[10]);
+      } catch (e) {}
+    }
+
+    purchases.push({
+      purchaseId: String(row[0]),
+      tanggal: String(row[1]),
+      noFakturSupplier: String(row[2] || "-"),
+      namaSupplier: String(row[3] || "Supplier Umum"),
+      kontakSales: String(row[4] || "-"),
+      totalTagihan: totalTagihan,
+      statusBayar: statusBayar,
+      jatuhTempo: String(row[7] || "-"),
+      sudahDibayar: sudahDibayar,
+      sisaHutang: sisaHutang,
+      items: itemsParsed,
+      catatan: String(row[11] || ""),
+      updatedAt: String(row[12] || "")
+    });
+  }
+
+  return createJsonResponse({
+    status: "success",
+    count: purchases.length,
+    data: purchases,
+    summary: {
+      totalHutang: totalHutang,
+      countHutang: countHutang,
+      dueThisWeek: dueThisWeek,
+      count: purchases.length
+    }
+  });
+}
+
+/**
+ * handleSavePurchase() - Simpan faktur pembelian, tambah stok otomatis, update harga modal
+ */
+function handleSavePurchase(ss, payload) {
+  const {
+    purchaseId,
+    tanggal,
+    noFakturSupplier,
+    namaSupplier,
+    kontakSales,
+    totalTagihan,
+    statusBayar,
+    jatuhTempo,
+    sudahDibayar,
+    sisaHutang,
+    items,
+    catatan
+  } = payload;
+
+  let sheetPembelian = ss.getSheetByName("Pembelian");
+  if (!sheetPembelian) {
+    sheetPembelian = ss.insertSheet("Pembelian");
+    sheetPembelian.appendRow([
+      "No Pembelian", "Tanggal", "No Faktur Supplier", "Nama Supplier", "Kontak Sales",
+      "Total Tagihan", "Status Bayar", "Jatuh Tempo", "Sudah Dibayar", "Sisa Hutang",
+      "Items JSON", "Catatan", "UpdatedAt"
+    ]);
+    sheetPembelian.getRange(1, 1, 1, 13).setFontWeight("bold").setBackground("#dcfce7");
+  }
+
+  const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || "Asia/Jakarta", "yyyy-MM-dd HH:mm:ss");
+  const finalId = purchaseId || ("PB-" + Utilities.formatDate(new Date(), Session.getScriptTimeZone() || "Asia/Jakarta", "yyyyMMdd-HHmmss"));
+  const cleanItems = Array.isArray(items) ? items : [];
+
+  // Append data faktur pembelian
+  sheetPembelian.appendRow([
+    finalId,
+    tanggal || nowStr.split(" ")[0],
+    noFakturSupplier || "-",
+    namaSupplier || "Supplier Umum",
+    kontakSales || "-",
+    Number(totalTagihan) || 0,
+    statusBayar || "Tempo",
+    jatuhTempo || "-",
+    Number(sudahDibayar) || 0,
+    Number(sisaHutang) || 0,
+    JSON.stringify(cleanItems),
+    catatan || "",
+    nowStr
+  ]);
+
+  // Tambahkan stok produk ke sheet 'Produk'
+  const sheetProduk = ss.getSheetByName("Produk");
+  if (sheetProduk && cleanItems.length > 0) {
+    const prodValues = sheetProduk.getDataRange().getValues();
+    const idToRow = {};
+    for (let r = 1; r < prodValues.length; r++) {
+      idToRow[String(prodValues[r][0]).trim()] = {
+        row: r + 1,
+        nama: String(prodValues[r][1]),
+        currentStock: Number(prodValues[r][4]) || 0,
+        currentModal: Number(prodValues[r][6]) || 0
+      };
+    }
+
+    cleanItems.forEach(it => {
+      if (it.isJasa || (it.id && String(it.id).startsWith("jasa_"))) return;
+      const prodInfo = idToRow[String(it.id).trim()];
+      const qtyAdd = Number(it.qty) || 0;
+      const hargaBeli = Number(it.hargaBeli) || Number(it.hargaModal) || 0;
+
+      if (prodInfo) {
+        if (qtyAdd > 0) {
+          const oldStock = prodInfo.currentStock;
+          const newStock = oldStock + qtyAdd;
+          sheetProduk.getRange(prodInfo.row, 5).setValue(newStock);
+          prodInfo.currentStock = newStock;
+
+          // Update harga modal jika ada harga beli baru yang valid
+          if (hargaBeli > 0) {
+            sheetProduk.getRange(prodInfo.row, 7).setValue(hargaBeli);
+          }
+
+          logStockChange(ss, {
+            waktu: nowStr,
+            id: it.id,
+            nama: it.nama || prodInfo.nama,
+            stokLama: oldStock,
+            perubahan: qtyAdd,
+            stokBaru: newStock,
+            keterangan: `Kulakan ${finalId} (${namaSupplier || 'Supplier'}) - Nota: ${noFakturSupplier || '-'}`
+          });
+        }
+      }
+    });
+  }
+
+  return createJsonResponse({
+    status: "success",
+    message: `Faktur pembelian ${finalId} berhasil dicatat dan stok barang telah bertambah.`,
+    purchaseId: finalId
+  });
+}
+
+/**
+ * handlePaySupplierDebt() - Catat pelunasan / cicilan hutang ke supplier
+ */
+function handlePaySupplierDebt(ss, payload) {
+  const { purchaseId, bayarNominal, metodePembayaran, catatan } = payload;
+  const sheetPembelian = ss.getSheetByName("Pembelian");
+  if (!sheetPembelian) throw new Error("Sheet Pembelian tidak ditemukan.");
+
+  const values = sheetPembelian.getDataRange().getValues();
+  for (let r = 1; r < values.length; r++) {
+    if (String(values[r][0]).trim() === String(purchaseId).trim()) {
+      const totalTagihan = Number(values[r][5]) || 0;
+      const oldSudah = Number(values[r][8]) || 0;
+      const nominal = Number(bayarNominal) || 0;
+      const newSudah = Math.min(totalTagihan, oldSudah + nominal);
+      const newSisa = Math.max(0, totalTagihan - newSudah);
+      const newStatus = (newSisa === 0) ? "Lunas" : "Cicil";
+
+      const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || "Asia/Jakarta", "yyyy-MM-dd HH:mm");
+      let noteStr = String(values[r][11] || "");
+      const payRecord = `[Bayar ${newStatus}: Rp${nominal.toLocaleString('id-ID')} via ${metodePembayaran || 'Kas'} - ${nowStr}]`;
+      noteStr = noteStr ? `${noteStr}\n${payRecord}` : payRecord;
+
+      // Update kolom Status Bayar (7), Sudah Dibayar (9), Sisa Hutang (10), Catatan (12), UpdatedAt (13)
+      sheetPembelian.getRange(r + 1, 7).setValue(newStatus);
+      sheetPembelian.getRange(r + 1, 9).setValue(newSudah);
+      sheetPembelian.getRange(r + 1, 10).setValue(newSisa);
+      sheetPembelian.getRange(r + 1, 12).setValue(noteStr);
+      sheetPembelian.getRange(r + 1, 13).setValue(nowStr);
+
+      return createJsonResponse({
+        status: "success",
+        message: `Pembayaran hutang supplier untuk faktur ${purchaseId} sebesar Rp${nominal.toLocaleString('id-ID')} berhasil dicatat. Status: ${newStatus}.`,
+        purchaseId: purchaseId,
+        sudahDibayar: newSudah,
+        sisaHutang: newSisa,
+        statusBayar: newStatus
+      });
+    }
+  }
+
+  return createJsonResponse({ status: "error", message: `Faktur pembelian ${purchaseId} tidak ditemukan.` });
+}
+
+/**
+ * handleDeletePurchase() - Hapus faktur pembelian
+ */
+function handleDeletePurchase(ss, payload) {
+  const { purchaseId } = payload;
+  const sheetPembelian = ss.getSheetByName("Pembelian");
+  if (!sheetPembelian) throw new Error("Sheet Pembelian tidak ditemukan.");
+
+  const values = sheetPembelian.getDataRange().getValues();
+  for (let r = 1; r < values.length; r++) {
+    if (String(values[r][0]).trim() === String(purchaseId).trim()) {
+      sheetPembelian.deleteRow(r + 1);
+      return createJsonResponse({
+        status: "success",
+        message: `Faktur pembelian ${purchaseId} berhasil dihapus.`
+      });
+    }
+  }
+
+  return createJsonResponse({ status: "error", message: `Faktur pembelian ${purchaseId} tidak ditemukan.` });
 }
 
 function createJsonResponse(data) {

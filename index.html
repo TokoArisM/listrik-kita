@@ -117,6 +117,10 @@
           <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Penawaran RAB
           <span id="badgeRabPending" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-900 text-[10px] font-extrabold leading-tight">0</span>
         </button>
+        <button onclick="PurchasesManager.openListModal()" id="tabNavPurchases" class="px-3 py-1.5 rounded-lg text-blue-200 hover:text-white transition flex items-center gap-1.5 relative" title="Buku Hutang Supplier & Faktur Pembelian">
+          <i data-lucide="truck" class="w-4 h-4"></i> Hutang Supplier
+          <span id="badgePurchasesDue" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-red-500 text-white text-[10px] font-extrabold leading-tight">0</span>
+        </button>
         <button onclick="UI.switchView('reports')" id="tabNavReports" class="px-3 py-1.5 rounded-lg text-blue-200 hover:text-white transition flex items-center gap-1.5">
           <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Riwayat & Laporan
         </button>
@@ -165,6 +169,10 @@
       <button onclick="RabManager.openListModal()" id="mTabNavRab" class="py-1 px-2 text-blue-200 flex flex-col items-center relative">
         <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> RAB
         <span id="mBadgeRabPending" class="hidden absolute top-0 right-2 px-1 rounded-full bg-amber-500 text-slate-900 text-[9px] font-extrabold leading-tight">0</span>
+      </button>
+      <button onclick="PurchasesManager.openListModal()" id="mTabNavPurchases" class="py-1 px-2 text-blue-200 flex flex-col items-center relative" title="Buku Hutang Supplier">
+        <i data-lucide="truck" class="w-4 h-4"></i> Supplier
+        <span id="mBadgePurchasesDue" class="hidden absolute top-0 right-2 px-1 rounded-full bg-red-500 text-white text-[9px] font-extrabold leading-tight">0</span>
       </button>
       <button onclick="UI.switchView('reports')" id="mTabNavReports" class="py-1 px-3 text-blue-200 flex flex-col items-center">
         <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Laporan
@@ -436,6 +444,11 @@
           <p class="text-[11px] text-slate-400">Klik No. Invoice untuk melihat rincian barang, cetak PDF A4, atau klaim garansi/retur</p>
         </div>
         <div class="flex items-center gap-2">
+          <button onclick="PurchasesManager.openListModal()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Buku Hutang Supplier & Faktur Pembelian">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-700"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            <span>Buku Hutang Supplier</span>
+            <span id="badgePurchasesDueLaporan" class="hidden px-1.5 py-0.2 rounded-full bg-red-500 text-white text-[10px] font-bold">0</span>
+          </button>
           <button onclick="ReturnsManager.openListModal()" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="Lihat Rekap Barang Rusak & Retur">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <span>Rekap Retur & Garansi</span>
@@ -474,6 +487,10 @@
         <p class="text-xs text-slate-500">Tambah, kulakan/restock stok, atau amankan produk di Google Sheets</p>
       </div>
       <div class="flex items-center gap-2">
+        <button onclick="PurchasesManager.openCreateModal()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="Catat Faktur Pembelian Supplier & Tambah Stok Masuk">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span>Catat Kulakan (+Stok)</span>
+        </button>
         <button onclick="ProductManager.openTrashModal()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition" title="Lihat produk yang pernah dihapus">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
           Tong Sampah
@@ -971,7 +988,7 @@
           <label class="block font-bold text-slate-700 mb-1">Versi Aplikasi (PWA):</label>
           <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
             <div>
-              <div class="font-bold text-slate-800">Versi Aktif: <span class="font-mono text-blue-700" id="currentAppVersion">v52</span></div>
+              <div class="font-bold text-slate-800">Versi Aktif: <span class="font-mono text-blue-700" id="currentAppVersion">v53</span></div>
               <p class="text-[11px] text-slate-400 mt-0.5">Otomatis update tanpa perlu install ulang APK/PWA.</p>
             </div>
             <button type="button" onclick="App.checkAppUpdate(true)" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold text-xs flex items-center gap-1 shadow-sm transition">
@@ -1551,6 +1568,396 @@
 
       <div class="p-3 bg-slate-50 border-t flex justify-end">
         <button onclick="ReturnsManager.closeListModal()" class="px-4 py-2 rounded-lg font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs transition">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: BUKU HUTANG SUPPLIER & RIWAYAT PEMBELIAN                           -->
+  <!-- ========================================================================= -->
+  <div id="purchaseListModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh] animate-in fade-in duration-150">
+      <!-- Modal Header -->
+      <div class="bg-emerald-900 text-white px-5 py-4 flex items-center justify-between flex-shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-800 flex items-center justify-center text-emerald-200">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-sm sm:text-base leading-tight">Buku Hutang Supplier & Pembelian</h3>
+            <p class="text-[11px] text-emerald-200">Kontrol faktur masuk, tempo pembayaran, dan pencatatan hutang toko</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="PurchasesManager.fetchPurchasesFromCloud(true)" title="Sinkronkan dengan Google Sheets" class="p-1.5 text-emerald-200 hover:text-white hover:bg-emerald-800 rounded-lg transition flex items-center gap-1 font-bold text-xs">
+            <svg id="iconPurchaseSyncCloud" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
+            <span class="hidden sm:inline">Sinkron Cloud</span>
+          </button>
+          <button onclick="PurchasesManager.closeListModal()" class="text-emerald-200 hover:text-white p-1 rounded-lg hover:bg-emerald-800 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Metric Cards (Total Hutang, Jatuh Tempo, dsb) -->
+      <div class="p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-3 gap-2.5 flex-shrink-0">
+        <div class="bg-white p-3 rounded-xl border border-red-200 shadow-sm">
+          <span class="text-[10px] font-bold uppercase text-red-600 block">Total Hutang Toko Aktif</span>
+          <div class="text-sm sm:text-base font-black text-red-700 font-mono" id="purchaseMetricTotalHutang">Rp 0</div>
+          <span class="text-[10px] text-slate-400" id="purchaseMetricCountHutang">0 faktur belum lunas</span>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-amber-200 shadow-sm">
+          <span class="text-[10px] font-bold uppercase text-amber-600 block">Jatuh Tempo (≤ 7 Hari)</span>
+          <div class="text-sm sm:text-base font-black text-amber-700 font-mono" id="purchaseMetricDueThisWeek">0 Faktur</div>
+          <span class="text-[10px] text-amber-600 font-semibold">Perlu disiapkan uangnya</span>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-emerald-200 shadow-sm col-span-2 sm:col-span-1">
+          <span class="text-[10px] font-bold uppercase text-emerald-600 block">Total Faktur Tercatat</span>
+          <div class="text-sm sm:text-base font-black text-emerald-700 font-mono" id="purchaseMetricTotalCount">0 Faktur</div>
+          <span class="text-[10px] text-slate-400">Riwayat kulakan</span>
+        </div>
+      </div>
+
+      <!-- Filter Bar & Search -->
+      <div class="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 flex-shrink-0 bg-white">
+        <div class="flex items-center gap-1.5 bg-slate-100 p-0.5 rounded-lg text-xs font-semibold">
+          <button id="btnPurchaseFilterDebt" onclick="PurchasesManager.setListFilter('debt')" class="px-3 py-1 rounded-md bg-white text-emerald-900 shadow-sm font-bold">Hutang Belum Lunas (Tempo)</button>
+          <button id="btnPurchaseFilterAll" onclick="PurchasesManager.setListFilter('all')" class="px-3 py-1 rounded-md text-slate-600 hover:text-slate-900">Semua Faktur</button>
+        </div>
+        <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+          <input type="text" id="purchaseSearchInput" oninput="PurchasesManager.renderList()" placeholder="Cari supplier / no faktur..." class="px-2.5 py-1 text-xs border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 w-full sm:w-48" />
+          <button onclick="PurchasesManager.openCreateModal()" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs flex items-center gap-1 shadow-sm whitespace-nowrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>+ Catat Kulakan</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Purchases List Container -->
+      <div class="p-4 overflow-y-auto flex-1 space-y-2.5 text-xs">
+        <div id="purchaseListContainer" class="space-y-2.5">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-3 bg-slate-50 border-t flex justify-between items-center text-xs">
+        <span class="text-slate-400 font-medium" id="purchaseListInfo">Memuat...</span>
+        <button onclick="PurchasesManager.closeListModal()" class="px-4 py-2 rounded-lg font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 transition">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: CATAT FAKTUR PEMBELIAN SUPPLIER BARU (+STOK)                        -->
+  <!-- ========================================================================= -->
+  <div id="purchaseCreateModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden flex flex-col max-h-[94vh] sm:max-h-[90vh] animate-in fade-in duration-150">
+      <div class="bg-emerald-800 text-white px-5 py-3.5 flex items-center justify-between flex-shrink-0">
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-300"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <h3 class="font-extrabold text-sm sm:text-base">Catat Faktur Pembelian Supplier (+Stok)</h3>
+        </div>
+        <button onclick="PurchasesManager.closeCreateModal()" class="text-emerald-200 hover:text-white p-1 rounded-lg hover:bg-emerald-700 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="PurchasesManager.handleSavePurchase(event)" class="flex flex-col flex-1 overflow-hidden min-h-0">
+        <div class="p-4 sm:p-5 space-y-4 text-xs overflow-y-auto flex-1 overscroll-contain">
+          <!-- Info Nota Supplier -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <h4 class="font-bold text-slate-800 text-xs flex items-center gap-1.5 text-emerald-800">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+              1. Informasi Nota / Surat Jalan Supplier
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Tanggal Pembelian:</label>
+                <input type="date" id="pcfDate" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-emerald-500 font-semibold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">No. Faktur / Nota Asli:</label>
+                <input type="text" id="pcfInvoiceNo" required placeholder="Contoh: INV-8891 / SJ-202" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-emerald-500 font-mono font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Nama Supplier / Distributor:</label>
+                <input type="text" id="pcfSupplierName" required placeholder="Contoh: PT Surya Listrik / Toko Kabel" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-emerald-500 font-bold" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Kontak / No. WhatsApp Sales (Opsional):</label>
+                <input type="text" id="pcfSalesContact" placeholder="08xxxxxxxxxx (untuk kirim konfirmasi)" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Catatan Tambahan (Opsional):</label>
+                <input type="text" id="pcfNotes" placeholder="Catatan pengiriman / promo diskon" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Keranjang Barang yang Datang -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <div class="flex justify-between items-center">
+              <h4 class="font-bold text-slate-800 text-xs flex items-center gap-1.5 text-emerald-800">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                2. Daftar Barang yang Datang (+Stok Masuk)
+              </h4>
+              <span class="text-[11px] text-slate-400 font-semibold" id="pcfItemsCount">0 Item</span>
+            </div>
+
+            <!-- Form Tambah Item -->
+            <div class="p-2.5 bg-white border border-slate-200 rounded-xl space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <div class="sm:col-span-6">
+                  <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Pilih Produk dari Katalog:</label>
+                  <select id="pcfItemSelect" onchange="PurchasesManager.onProductSelectChange()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white font-semibold outline-none focus:ring-2 focus:ring-emerald-500 text-xs">
+                    <option value="">-- Pilih Produk --</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Jumlah Qty:</label>
+                  <input type="number" id="pcfItemQty" min="1" value="1" class="w-full px-2 py-1.5 border border-slate-300 rounded-lg bg-white font-bold outline-none focus:ring-2 focus:ring-emerald-500 text-xs text-center" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Harga Beli Satuan (Rp):</label>
+                  <input type="number" id="pcfItemCost" min="0" placeholder="0" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white font-mono font-bold outline-none focus:ring-2 focus:ring-emerald-500 text-xs text-right" />
+                </div>
+                <div class="sm:col-span-1 flex items-end">
+                  <button type="button" onclick="PurchasesManager.addItemToCart()" class="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg transition flex items-center justify-center text-xs" title="Tambahkan ke Faktur">
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabel Item yang Masuk -->
+            <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="p-2 text-center w-8">No</th>
+                    <th class="p-2">Nama Barang</th>
+                    <th class="p-2 text-center w-16">Qty</th>
+                    <th class="p-2 text-right w-24">Harga Beli</th>
+                    <th class="p-2 text-right w-28">Subtotal</th>
+                    <th class="p-2 text-center w-10">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="pcfCartTableBody" class="divide-y divide-slate-100">
+                  <tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada barang yang dimasukkan. Pilih produk di atas lalu klik (+).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Status Pembayaran: Tunai vs Tempo -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <h4 class="font-bold text-slate-800 text-xs flex items-center gap-1.5 text-emerald-800">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+              3. Status Pembayaran ke Supplier
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="flex items-start gap-2.5 p-3 rounded-xl border border-amber-300 bg-amber-50 cursor-pointer hover:bg-amber-100/70 transition">
+                <input type="radio" name="pcfPaymentType" value="tempo" checked onchange="PurchasesManager.onPaymentTypeChange()" class="mt-0.5 text-amber-600 focus:ring-amber-500" />
+                <div>
+                  <span class="font-bold text-slate-800 block text-xs">Ambil Dulu / Tempo (Hutang Toko)</span>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Barang masuk ke rak, uang kas belum keluar sekarang. Dicatat ke Buku Hutang Supplier.</p>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-white cursor-pointer hover:bg-slate-100 transition">
+                <input type="radio" name="pcfPaymentType" value="tunai" onchange="PurchasesManager.onPaymentTypeChange()" class="mt-0.5 text-emerald-600 focus:ring-emerald-500" />
+                <div>
+                  <span class="font-bold text-slate-800 block text-xs">Tunai / Langsung Lunas</span>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Dibayar lunas hari ini ke sales/sopir ekspedisi. Tidak ada sisa hutang.</p>
+                </div>
+              </label>
+            </div>
+
+            <!-- Bagian Jatuh Tempo (Hanya jika Tempo) -->
+            <div id="pcfTempoOptions" class="p-3 bg-white border border-amber-200 rounded-xl space-y-2">
+              <label class="block font-bold text-slate-700 text-xs">Tanggal Jatuh Tempo Pembayaran:</label>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="PurchasesManager.setPresetDueDate(7)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">+7 Hari</button>
+                <button type="button" onclick="PurchasesManager.setPresetDueDate(14)" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold border border-amber-300">+14 Hari (2 Minggu)</button>
+                <button type="button" onclick="PurchasesManager.setPresetDueDate(30)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">+30 Hari (1 Bulan)</button>
+                <input type="date" id="pcfDueDate" class="px-2.5 py-1 border border-slate-300 rounded-lg text-xs font-semibold outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                <label class="text-[11px] font-bold text-slate-600">DP / Uang Muka Dibayar Awal (Rp):</label>
+                <input type="number" id="pcfDpAmount" oninput="PurchasesManager.calculateTotal()" placeholder="0" class="w-36 px-2.5 py-1 border border-slate-300 rounded-lg text-right font-mono font-bold text-xs outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Footer: Total & Submit Button -->
+        <div class="p-3 sm:px-5 sm:py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 flex-shrink-0">
+          <div>
+            <span class="text-[10px] text-slate-400 font-bold uppercase block">TOTAL TAGIHAN FAKTUR:</span>
+            <div class="text-base sm:text-lg font-black text-emerald-800 font-mono" id="pcfGrandTotal">Rp 0</div>
+            <div class="text-[11px] text-slate-500 font-medium" id="pcfSisaPreview">Sisa Hutang: <span class="text-red-600 font-bold">Rp 0</span></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="PurchasesManager.closeCreateModal()" class="px-4 py-2 rounded-xl font-semibold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 transition text-xs">Batal</button>
+            <button type="submit" id="btnSubmitPurchase" class="px-5 py-2 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center gap-1.5 text-xs">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              <span>Simpan Faktur & Tambah Stok</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: BAYAR / CICIL HUTANG TAGIHAN SUPPLIER                               -->
+  <!-- ========================================================================= -->
+  <div id="purchasePayModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col animate-in fade-in duration-150">
+      <div class="bg-amber-600 text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+          <h3 class="font-extrabold text-sm sm:text-base">Bayar Hutang Tagihan Supplier</h3>
+        </div>
+        <button onclick="PurchasesManager.closePayModal()" class="text-amber-200 hover:text-white p-1 rounded-lg hover:bg-amber-700 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="PurchasesManager.submitPayDebt(event)" class="p-4 sm:p-5 space-y-3.5 text-xs">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1.5">
+          <div class="flex justify-between">
+            <span class="text-slate-500 font-semibold">Nama Supplier:</span>
+            <span class="font-bold text-slate-800" id="payModalSupplier">PT Surya Listrik</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500 font-semibold">No. Faktur:</span>
+            <span class="font-mono font-bold text-slate-800" id="payModalInvoice">INV-1234</span>
+          </div>
+          <div class="flex justify-between pt-1 border-t border-amber-200/60">
+            <span class="text-slate-600 font-semibold">Total Tagihan:</span>
+            <span class="font-mono font-bold text-slate-800" id="payModalTotal">Rp 0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-600 font-semibold">Sudah Dibayar:</span>
+            <span class="font-mono font-bold text-emerald-700" id="payModalPaid">Rp 0</span>
+          </div>
+          <div class="flex justify-between pt-1 border-t border-amber-200/60">
+            <span class="text-red-700 font-bold">Sisa Hutang:</span>
+            <span class="font-mono font-black text-red-700 text-sm" id="payModalRemaining">Rp 0</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nominal Pembayaran (Rp):</label>
+          <input type="number" id="payModalNominal" min="1" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-base font-black font-mono text-slate-900 outline-none focus:ring-2 focus:ring-amber-500" placeholder="0" />
+          <div class="flex items-center gap-2 mt-1.5">
+            <button type="button" onclick="PurchasesManager.fillPayFull()" class="px-2.5 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold rounded-lg text-[11px] transition">Bayar Lunas Semua</button>
+            <span class="text-[11px] text-slate-400">atau ketik nominal cicilan</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Metode Pembayaran:</label>
+          <select id="payModalMethod" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-semibold outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="Kas Laci / Tunai">Kas Toko (Tunai)</option>
+            <option value="Transfer Bank BCA">Transfer Bank BCA</option>
+            <option value="Transfer Bank Mandiri">Transfer Bank Mandiri</option>
+            <option value="Transfer Bank BRI">Transfer Bank BRI</option>
+            <option value="Transfer Bank Lainnya">Transfer Bank Lainnya</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Catatan Pelunasan (Opsional):</label>
+          <input type="text" id="payModalNotes" placeholder="Titip via sales / transfer bukti kirim" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="PurchasesManager.closePayModal()" class="px-4 py-2 rounded-xl font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Batal</button>
+          <button type="submit" id="btnSubmitPayDebt" class="px-4 py-2 rounded-xl font-bold bg-amber-600 hover:bg-amber-700 text-white shadow transition">Simpan Pembayaran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: RINCIAN BARANG FAKTUR PEMBELIAN SUPPLIER                           -->
+  <!-- ========================================================================= -->
+  <div id="purchaseDetailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in duration-150">
+      <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-blue-300"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <h3 class="font-extrabold text-sm sm:text-base">Rincian Faktur Pembelian Supplier</h3>
+        </div>
+        <button onclick="PurchasesManager.closeDetailModal()" class="text-slate-300 hover:text-white p-1 rounded-lg hover:bg-slate-700 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto flex-1 space-y-3.5 text-xs">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div>
+            <span class="text-[10px] text-slate-400 font-bold uppercase block">Supplier</span>
+            <span class="font-bold text-slate-800" id="pdtSupplier">-</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-400 font-bold uppercase block">No Faktur</span>
+            <span class="font-mono font-bold text-slate-800" id="pdtInvoice">-</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-400 font-bold uppercase block">Tanggal</span>
+            <span class="font-medium text-slate-700" id="pdtDate">-</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-400 font-bold uppercase block">Status</span>
+            <span id="pdtStatusBadge" class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold mt-0.5">Tempo</span>
+          </div>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
+              <tr>
+                <th class="p-2 text-center w-8">No</th>
+                <th class="p-2">Nama Barang</th>
+                <th class="p-2 text-center w-16">Qty Masuk</th>
+                <th class="p-2 text-right w-24">Harga Beli</th>
+                <th class="p-2 text-right w-28">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="pdtItemsTableBody" class="divide-y divide-slate-100">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3 space-y-1.5 text-xs border border-slate-200">
+          <div class="flex justify-between font-bold text-slate-700">
+            <span>Total Tagihan Faktur:</span>
+            <span class="font-mono text-sm text-slate-900" id="pdtGrandTotal">Rp 0</span>
+          </div>
+          <div class="flex justify-between font-bold text-emerald-700">
+            <span>Sudah Dibayar:</span>
+            <span class="font-mono text-sm" id="pdtPaid">Rp 0</span>
+          </div>
+          <div class="flex justify-between font-black text-red-700 pt-1 border-t border-slate-200">
+            <span>Sisa Hutang:</span>
+            <span class="font-mono text-sm" id="pdtRemaining">Rp 0</span>
+          </div>
+          <div class="pt-2 text-[11px] text-slate-500" id="pdtNotesContainer">
+            <span class="font-bold text-slate-700 block">Riwayat Catatan & Pembayaran:</span>
+            <p id="pdtNotes" class="mt-0.5 whitespace-pre-line text-slate-600">-</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 bg-slate-50 border-t flex justify-end gap-2">
+        <button onclick="PurchasesManager.closeDetailModal()" class="px-4 py-2 rounded-xl font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs transition">Tutup</button>
       </div>
     </div>
   </div>
@@ -6467,6 +6874,718 @@
 
     /**
      * =========================================================================
+     * 6E. PURCHASES & SUPPLIER DEBT MANAGER (BUKU HUTANG SUPPLIER & KULAKAN)
+     * =========================================================================
+     */
+    const PurchasesManager = {
+      STORAGE_KEY: "lk_purchases_list",
+      currentFilter: 'debt', // 'debt' atau 'all'
+      cartItems: [],
+      selectedPurchase: null,
+
+      getPurchases() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch(e) {
+          return [];
+        }
+      },
+
+      savePurchases(list) {
+        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(list || []));
+        this.updateBadge();
+      },
+
+      updateBadge() {
+        const list = this.getPurchases();
+        const dueCount = list.filter(p => Number(p.sisaHutang) > 0).length;
+        
+        ['badgePurchasesDue', 'mBadgePurchasesDue', 'badgePurchasesDueLaporan'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            if (dueCount > 0) {
+              el.textContent = dueCount;
+              el.classList.remove('hidden');
+            } else {
+              el.classList.add('hidden');
+            }
+          }
+        });
+      },
+
+      async fetchPurchasesFromCloud(showToast = false) {
+        const gasUrl = State.gasUrl || CONFIG.DEFAULT_GAS_URL;
+        if (!gasUrl) return;
+
+        const icon = document.getElementById("iconPurchaseSyncCloud");
+        if (icon) icon.classList.add("animate-spin");
+
+        try {
+          const tokenParam = State.securityToken ? `&token=${encodeURIComponent(State.securityToken)}` : "";
+          const res = await fetch(`${gasUrl}?action=purchases&_t=${Date.now()}${tokenParam}`);
+          const json = await res.json();
+          if (json.status === "success" && Array.isArray(json.data)) {
+            this.savePurchases(json.data);
+            this.renderList();
+            if (showToast) UI.toast("Data hutang supplier berhasil disinkronkan!", "success");
+          }
+        } catch(err) {
+          console.warn("Gagal sinkron purchases cloud:", err);
+          if (showToast) UI.toast("Gagal sinkron ke cloud: " + err.message, "error");
+        } finally {
+          if (icon) icon.classList.remove("animate-spin");
+        }
+      },
+
+      openListModal() {
+        const m = document.getElementById("purchaseListModal");
+        if (m) m.classList.remove("hidden");
+        this.renderList();
+        this.fetchPurchasesFromCloud(false);
+      },
+
+      closeListModal() {
+        const m = document.getElementById("purchaseListModal");
+        if (m) m.classList.add("hidden");
+      },
+
+      setListFilter(type) {
+        this.currentFilter = type;
+        const btnDebt = document.getElementById("btnPurchaseFilterDebt");
+        const btnAll = document.getElementById("btnPurchaseFilterAll");
+        if (btnDebt && btnAll) {
+          if (type === 'debt') {
+            btnDebt.className = "px-3 py-1 rounded-md bg-white text-emerald-900 shadow-sm font-bold";
+            btnAll.className = "px-3 py-1 rounded-md text-slate-600 hover:text-slate-900";
+          } else {
+            btnDebt.className = "px-3 py-1 rounded-md text-slate-600 hover:text-slate-900";
+            btnAll.className = "px-3 py-1 rounded-md bg-white text-emerald-900 shadow-sm font-bold";
+          }
+        }
+        this.renderList();
+      },
+
+      renderList() {
+        const list = this.getPurchases();
+        const container = document.getElementById("purchaseListContainer");
+        const infoEl = document.getElementById("purchaseListInfo");
+        const searchVal = (document.getElementById("purchaseSearchInput")?.value || "").toLowerCase().trim();
+
+        // Hitung metrik
+        let totalHutang = 0;
+        let countHutang = 0;
+        let dueThisWeek = 0;
+        const now = new Date();
+        const sevenDaysAhead = new Date(now.getTime() + (7 * 24 * 60 * 60 * 1000));
+
+        list.forEach(p => {
+          const sisa = Number(p.sisaHutang) || 0;
+          if (sisa > 0) {
+            totalHutang += sisa;
+            countHutang++;
+            if (p.jatuhTempo && p.jatuhTempo !== "-") {
+              const d = new Date(p.jatuhTempo);
+              if (!isNaN(d.getTime()) && d <= sevenDaysAhead) {
+                dueThisWeek++;
+              }
+            }
+          }
+        });
+
+        const mTotal = document.getElementById("purchaseMetricTotalHutang");
+        if (mTotal) mTotal.textContent = `Rp ${totalHutang.toLocaleString('id-ID')}`;
+        const mCount = document.getElementById("purchaseMetricCountHutang");
+        if (mCount) mCount.textContent = `${countHutang} faktur belum lunas`;
+        const mDue = document.getElementById("purchaseMetricDueThisWeek");
+        if (mDue) mDue.textContent = `${dueThisWeek} Faktur`;
+        const mTotalCount = document.getElementById("purchaseMetricTotalCount");
+        if (mTotalCount) mTotalCount.textContent = `${list.length} Faktur`;
+
+        // Filter tampilan
+        let filtered = list;
+        if (this.currentFilter === 'debt') {
+          filtered = filtered.filter(p => Number(p.sisaHutang) > 0);
+        }
+        if (searchVal) {
+          filtered = filtered.filter(p => 
+            (p.namaSupplier && p.namaSupplier.toLowerCase().includes(searchVal)) ||
+            (p.noFakturSupplier && p.noFakturSupplier.toLowerCase().includes(searchVal)) ||
+            (p.purchaseId && p.purchaseId.toLowerCase().includes(searchVal))
+          );
+        }
+
+        if (infoEl) infoEl.textContent = `Menampilkan ${filtered.length} dari ${list.length} faktur`;
+
+        if (!container) return;
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-10 bg-slate-50 border border-slate-200 rounded-xl">
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mx-auto text-slate-300 mb-2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              <p class="font-bold text-slate-600">${this.currentFilter === 'debt' ? 'Luar biasa! Tidak ada hutang supplier yang belum lunas.' : 'Belum ada data faktur pembelian.'}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Klik tombol "+ Catat Kulakan" untuk memasukkan faktur barang baru dari supplier.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = filtered.map(p => {
+          const sisa = Number(p.sisaHutang) || 0;
+          const total = Number(p.totalTagihan) || 0;
+          const sudah = Number(p.sudahDibayar) || 0;
+          const isLunas = sisa <= 0;
+
+          // Status & Badge Jatuh Tempo
+          let badgeStatus = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">LUNAS</span>`;
+          if (!isLunas) {
+            let daysLeft = null;
+            if (p.jatuhTempo && p.jatuhTempo !== "-") {
+              const dExp = new Date(p.jatuhTempo);
+              if (!isNaN(dExp.getTime())) {
+                const diffTime = dExp.getTime() - new Date().setHours(0,0,0,0);
+                daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+              }
+            }
+
+            if (daysLeft !== null && daysLeft < 0) {
+              badgeStatus = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-800 border border-red-300 animate-pulse">TELAT ${Math.abs(daysLeft)} HARI</span>`;
+            } else if (daysLeft !== null && daysLeft <= 3) {
+              badgeStatus = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">TEMPO SISA ${daysLeft} HARI</span>`;
+            } else if (daysLeft !== null) {
+              badgeStatus = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">TEMPO (s/d ${p.jatuhTempo})</span>`;
+            } else {
+              badgeStatus = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">TEMPO (HUTANG)</span>`;
+            }
+          }
+
+          const itemsCount = Array.isArray(p.items) ? p.items.length : 0;
+
+          return `
+            <div class="bg-white border ${!isLunas && badgeStatus.includes('TELAT') ? 'border-red-300 shadow-sm' : 'border-slate-200'} rounded-xl p-3.5 hover:border-slate-300 transition space-y-2.5">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-extrabold text-sm text-slate-800">${p.namaSupplier || 'Supplier Umum'}</span>
+                    ${badgeStatus}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 mt-0.5 font-medium">
+                    <span>No Nota: <b class="font-mono text-slate-700">${p.noFakturSupplier || '-'}</b></span>
+                    <span>•</span>
+                    <span>Tgl: ${p.tanggal || '-'}</span>
+                    ${p.kontakSales && p.kontakSales !== '-' ? `<span>• Sales: ${p.kontakSales}</span>` : ''}
+                  </div>
+                </div>
+
+                <div class="text-right">
+                  <div class="text-[10px] text-slate-400 font-bold uppercase">Sisa Tagihan / Hutang:</div>
+                  <div class="font-black text-sm sm:text-base font-mono ${isLunas ? 'text-emerald-700' : 'text-red-600'}">
+                    ${isLunas ? 'LUNAS (Rp 0)' : `Rp ${sisa.toLocaleString('id-ID')}`}
+                  </div>
+                  <div class="text-[10px] text-slate-400">Total Faktur: Rp ${total.toLocaleString('id-ID')}</div>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-500 text-[11px] font-medium">
+                  📦 <b>${itemsCount} Item</b> barang kulakan masuk ke stok
+                </span>
+
+                <div class="flex items-center gap-1.5">
+                  <button onclick="PurchasesManager.openDetailModal('${p.purchaseId}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-xs transition flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>Rincian Barang</span>
+                  </button>
+
+                  ${!isLunas ? `
+                    <button onclick="PurchasesManager.openPayModal('${p.purchaseId}')" class="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-bold text-xs transition flex items-center gap-1 shadow-sm">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                      <span>Bayar / Cicil</span>
+                    </button>
+                  ` : ''}
+
+                  <button onclick="PurchasesManager.deletePurchase('${p.purchaseId}')" class="p-1 text-slate-400 hover:text-red-600 rounded-lg transition" title="Hapus Faktur">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      },
+
+      openCreateModal() {
+        this.cartItems = [];
+        this.closeListModal();
+        const m = document.getElementById("purchaseCreateModal");
+        if (!m) return;
+        m.classList.remove("hidden");
+
+        const dInp = document.getElementById("pcfDate");
+        if (dInp) dInp.value = new Date().toISOString().split("T")[0];
+
+        this.setPresetDueDate(14);
+
+        const select = document.getElementById("pcfItemSelect");
+        if (select && Array.isArray(State.products)) {
+          select.innerHTML = `<option value="">-- Pilih Produk dari Katalog Toko --</option>` +
+            State.products.map(p => `
+              <option value="${p.id}" data-cost="${p.hargaModal || 0}" data-unit="${p.satuan || 'pcs'}">
+                ${p.nama} (Stok saat ini: ${p.stok || 0} ${p.satuan || 'pcs'})
+              </option>
+            `).join("");
+        }
+
+        const invNo = document.getElementById("pcfInvoiceNo");
+        if (invNo) invNo.value = "";
+        const supp = document.getElementById("pcfSupplierName");
+        if (supp) supp.value = "";
+        const sales = document.getElementById("pcfSalesContact");
+        if (sales) sales.value = "";
+        const notes = document.getElementById("pcfNotes");
+        if (notes) notes.value = "";
+        const dpInp = document.getElementById("pcfDpAmount");
+        if (dpInp) dpInp.value = "";
+
+        this.renderCartTable();
+      },
+
+      closeCreateModal() {
+        const m = document.getElementById("purchaseCreateModal");
+        if (m) m.classList.add("hidden");
+      },
+
+      onProductSelectChange() {
+        const select = document.getElementById("pcfItemSelect");
+        const costInp = document.getElementById("pcfItemCost");
+        if (!select || !costInp) return;
+        const opt = select.selectedOptions[0];
+        if (opt && opt.value) {
+          const cost = opt.getAttribute("data-cost");
+          costInp.value = cost > 0 ? cost : "";
+        }
+      },
+
+      onPaymentTypeChange() {
+        const type = document.querySelector("input[name='pcfPaymentType']:checked")?.value;
+        const tempoOpts = document.getElementById("pcfTempoOptions");
+        if (tempoOpts) {
+          if (type === 'tempo') {
+            tempoOpts.classList.remove("hidden");
+          } else {
+            tempoOpts.classList.add("hidden");
+          }
+        }
+        this.calculateTotal();
+      },
+
+      setPresetDueDate(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        const dueInp = document.getElementById("pcfDueDate");
+        if (dueInp) {
+          dueInp.value = d.toISOString().split("T")[0];
+        }
+      },
+
+      addItemToCart() {
+        const select = document.getElementById("pcfItemSelect");
+        const qtyInp = document.getElementById("pcfItemQty");
+        const costInp = document.getElementById("pcfItemCost");
+        if (!select || !qtyInp || !costInp) return;
+
+        const prodId = select.value;
+        if (!prodId) {
+          UI.toast("Pilih produk terlebih dahulu", "error");
+          return;
+        }
+
+        const qty = parseInt(qtyInp.value, 10) || 1;
+        const cost = parseFloat(costInp.value) || 0;
+        const opt = select.selectedOptions[0];
+        const prod = (State.products || []).find(p => p.id === prodId);
+        const name = prod ? prod.nama : opt.text;
+        const unit = prod ? (prod.satuan || "pcs") : "pcs";
+
+        const existing = this.cartItems.find(it => it.id === prodId);
+        if (existing) {
+          existing.qty += qty;
+          existing.hargaBeli = cost;
+          existing.subtotal = existing.qty * cost;
+        } else {
+          this.cartItems.push({
+            id: prodId,
+            nama: name,
+            qty: qty,
+            satuan: unit,
+            hargaBeli: cost,
+            subtotal: qty * cost
+          });
+        }
+
+        select.value = "";
+        qtyInp.value = "1";
+        costInp.value = "";
+        this.renderCartTable();
+      },
+
+      removeItemFromCart(idx) {
+        this.cartItems.splice(idx, 1);
+        this.renderCartTable();
+      },
+
+      renderCartTable() {
+        const tbody = document.getElementById("pcfCartTableBody");
+        const countEl = document.getElementById("pcfItemsCount");
+        if (countEl) countEl.textContent = `${this.cartItems.length} Item`;
+
+        if (!tbody) return;
+        if (this.cartItems.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada barang yang dimasukkan. Pilih produk di atas lalu klik (+).</td></tr>`;
+          this.calculateTotal();
+          return;
+        }
+
+        tbody.innerHTML = this.cartItems.map((it, idx) => `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="p-2 text-center text-slate-400 font-semibold">${idx + 1}</td>
+            <td class="p-2 font-bold text-slate-800">
+              ${it.nama}
+              <span class="block text-[10px] text-slate-400 font-mono">${it.id}</span>
+            </td>
+            <td class="p-2 text-center font-bold text-slate-900">${it.qty} ${it.satuan}</td>
+            <td class="p-2 text-right font-mono text-slate-700">Rp ${Number(it.hargaBeli).toLocaleString('id-ID')}</td>
+            <td class="p-2 text-right font-mono font-black text-slate-900">Rp ${Number(it.subtotal).toLocaleString('id-ID')}</td>
+            <td class="p-2 text-center">
+              <button type="button" onclick="PurchasesManager.removeItemFromCart(${idx})" class="text-red-500 hover:text-red-700 p-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </td>
+          </tr>
+        `).join("");
+
+        this.calculateTotal();
+      },
+
+      calculateTotal() {
+        const grandTotal = this.cartItems.reduce((sum, it) => sum + (Number(it.subtotal) || 0), 0);
+        const grandEl = document.getElementById("pcfGrandTotal");
+        if (grandEl) grandEl.textContent = `Rp ${grandTotal.toLocaleString('id-ID')}`;
+
+        const type = document.querySelector("input[name='pcfPaymentType']:checked")?.value || "tempo";
+        const dpInp = document.getElementById("pcfDpAmount");
+        const dp = dpInp ? (parseFloat(dpInp.value) || 0) : 0;
+        const sisa = (type === 'tunai') ? 0 : Math.max(0, grandTotal - dp);
+
+        const sisaEl = document.getElementById("pcfSisaPreview");
+        if (sisaEl) {
+          if (type === 'tunai') {
+            sisaEl.innerHTML = `<span class="text-emerald-700 font-bold">Lunas Langsung (Tidak Ada Hutang)</span>`;
+          } else {
+            sisaEl.innerHTML = `Sisa Hutang: <span class="text-red-600 font-bold font-mono">Rp ${sisa.toLocaleString('id-ID')}</span>`;
+          }
+        }
+      },
+
+      async handleSavePurchase(e) {
+        if (e) e.preventDefault();
+
+        if (this.cartItems.length === 0) {
+          UI.toast("Masukkan minimal 1 barang kulakan ke tabel", "error");
+          return;
+        }
+
+        const date = document.getElementById("pcfDate")?.value;
+        const invNo = document.getElementById("pcfInvoiceNo")?.value.trim();
+        const supp = document.getElementById("pcfSupplierName")?.value.trim();
+        const sales = document.getElementById("pcfSalesContact")?.value.trim();
+        const notes = document.getElementById("pcfNotes")?.value.trim();
+        const payType = document.querySelector("input[name='pcfPaymentType']:checked")?.value || "tempo";
+        const dueDate = (payType === 'tempo') ? (document.getElementById("pcfDueDate")?.value || "-") : "-";
+        
+        const total = this.cartItems.reduce((s, it) => s + (Number(it.subtotal) || 0), 0);
+        const dp = (payType === 'tempo') ? (parseFloat(document.getElementById("pcfDpAmount")?.value) || 0) : total;
+        const sisa = Math.max(0, total - dp);
+        const statusBayar = (sisa === 0) ? "Lunas" : "Tempo";
+
+        const purchaseId = "PB-" + new Date().toISOString().replace(/[^0-9]/g, "").slice(0, 14);
+
+        const newPurchase = {
+          purchaseId: purchaseId,
+          tanggal: date || new Date().toISOString().split("T")[0],
+          noFakturSupplier: invNo || "-",
+          namaSupplier: supp || "Supplier Umum",
+          kontakSales: sales || "-",
+          totalTagihan: total,
+          statusBayar: statusBayar,
+          jatuhTempo: dueDate,
+          sudahDibayar: dp,
+          sisaHutang: sisa,
+          items: [...this.cartItems],
+          catatan: notes,
+          updatedAt: new Date().toLocaleString("id-ID")
+        };
+
+        const btn = document.getElementById("btnSubmitPurchase");
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "Menyimpan & Menambah Stok...";
+        }
+
+        try {
+          // 1. Tambah stok produk lokal di katalog toko
+          let addedCount = 0;
+          if (Array.isArray(State.products)) {
+            this.cartItems.forEach(it => {
+              const prod = State.products.find(p => p.id === it.id);
+              if (prod) {
+                const addQty = Number(it.qty) || 0;
+                prod.stok = (Number(prod.stok) || 0) + addQty;
+                addedCount += addQty;
+                if (Number(it.hargaBeli) > 0) {
+                  prod.hargaModal = Number(it.hargaBeli);
+                }
+              }
+            });
+            localStorage.setItem(CONFIG.STORAGE_KEY_PRODUCTS, JSON.stringify(State.products));
+            if (typeof Catalog !== 'undefined' && Catalog.renderProducts) Catalog.renderProducts();
+            if (typeof ProductManager !== 'undefined' && ProductManager.renderTable) ProductManager.renderTable();
+          }
+
+          // 2. Simpan faktur ke data lokal
+          const list = this.getPurchases();
+          list.unshift(newPurchase);
+          this.savePurchases(list);
+
+          this.closeCreateModal();
+          this.openListModal();
+          UI.toast(`Faktur ${invNo || purchaseId} tersimpan! +${addedCount} pcs barang telah masuk ke stok.`, "success");
+
+          // 3. Sinkronisasi ke Google Sheets di background
+          const gasUrl = State.gasUrl || CONFIG.DEFAULT_GAS_URL;
+          if (gasUrl) {
+            const token = State.securityToken || CONFIG.DEFAULT_SECURITY_TOKEN || "";
+            fetch(gasUrl, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "save_purchase",
+                token: token,
+                ...newPurchase
+              })
+            }).catch(err => {
+              console.warn("Gagal simpan purchase ke cloud:", err);
+            });
+          }
+        } catch(err) {
+          console.error("Save Purchase Error:", err);
+          UI.toast("Gagal menyimpan pembelian: " + err.message, "error");
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = `
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              <span>Simpan Faktur & Tambah Stok</span>
+            `;
+          }
+        }
+      },
+
+      openPayModal(purchaseId) {
+        const list = this.getPurchases();
+        const p = list.find(x => x.purchaseId === purchaseId);
+        if (!p) {
+          UI.toast("Faktur tidak ditemukan", "error");
+          return;
+        }
+
+        this.selectedPurchase = p;
+        const m = document.getElementById("purchasePayModal");
+        if (!m) return;
+
+        const suppEl = document.getElementById("payModalSupplier");
+        if (suppEl) suppEl.textContent = p.namaSupplier || "Supplier";
+        const invEl = document.getElementById("payModalInvoice");
+        if (invEl) invEl.textContent = p.noFakturSupplier || p.purchaseId;
+        const totalEl = document.getElementById("payModalTotal");
+        if (totalEl) totalEl.textContent = `Rp ${Number(p.totalTagihan).toLocaleString('id-ID')}`;
+        const paidEl = document.getElementById("payModalPaid");
+        if (paidEl) paidEl.textContent = `Rp ${Number(p.sudahDibayar).toLocaleString('id-ID')}`;
+        const remEl = document.getElementById("payModalRemaining");
+        if (remEl) remEl.textContent = `Rp ${Number(p.sisaHutang).toLocaleString('id-ID')}`;
+
+        const nomInp = document.getElementById("payModalNominal");
+        if (nomInp) nomInp.value = Number(p.sisaHutang) || 0;
+
+        m.classList.remove("hidden");
+      },
+
+      fillPayFull() {
+        if (!this.selectedPurchase) return;
+        const nomInp = document.getElementById("payModalNominal");
+        if (nomInp) nomInp.value = Number(this.selectedPurchase.sisaHutang) || 0;
+      },
+
+      closePayModal() {
+        const m = document.getElementById("purchasePayModal");
+        if (m) m.classList.add("hidden");
+        this.selectedPurchase = null;
+      },
+
+      async submitPayDebt(e) {
+        if (e) e.preventDefault();
+        if (!this.selectedPurchase) return;
+
+        const p = this.selectedPurchase;
+        const nominal = parseFloat(document.getElementById("payModalNominal")?.value) || 0;
+        const method = document.getElementById("payModalMethod")?.value || "Kas Laci / Tunai";
+        const notes = document.getElementById("payModalNotes")?.value.trim() || "";
+
+        if (nominal <= 0) {
+          UI.toast("Masukkan nominal pembayaran yang valid", "error");
+          return;
+        }
+
+        const total = Number(p.totalTagihan) || 0;
+        const oldSudah = Number(p.sudahDibayar) || 0;
+        const newSudah = Math.min(total, oldSudah + nominal);
+        const newSisa = Math.max(0, total - newSudah);
+        const newStatus = (newSisa === 0) ? "Lunas" : "Cicil";
+
+        const nowStr = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
+        const payRecord = `[Bayar ${newStatus}: Rp ${nominal.toLocaleString('id-ID')} via ${method} - ${nowStr}${notes ? ` (${notes})` : ''}]`;
+        p.catatan = p.catatan ? `${p.catatan}\n${payRecord}` : payRecord;
+
+        p.sudahDibayar = newSudah;
+        p.sisaHutang = newSisa;
+        p.statusBayar = newStatus;
+        p.updatedAt = nowStr;
+
+        const list = this.getPurchases();
+        const idx = list.findIndex(x => x.purchaseId === p.purchaseId);
+        if (idx > -1) {
+          list[idx] = p;
+          this.savePurchases(list);
+        }
+
+        this.closePayModal();
+        this.renderList();
+        UI.toast(`Pembayaran hutang Rp ${nominal.toLocaleString('id-ID')} berhasil dicatat! Status: ${newStatus}`, "success");
+
+        const gasUrl = State.gasUrl || CONFIG.DEFAULT_GAS_URL;
+        if (gasUrl) {
+          const token = State.securityToken || CONFIG.DEFAULT_SECURITY_TOKEN || "";
+          fetch(gasUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "pay_supplier_debt",
+              token: token,
+              purchaseId: p.purchaseId,
+              bayarNominal: nominal,
+              metodePembayaran: method,
+              catatan: notes
+            })
+          }).catch(err => {
+            console.warn("Gagal sinkron bayar hutang ke cloud:", err);
+          });
+        }
+      },
+
+      openDetailModal(purchaseId) {
+        const list = this.getPurchases();
+        const p = list.find(x => x.purchaseId === purchaseId);
+        if (!p) {
+          UI.toast("Faktur tidak ditemukan", "error");
+          return;
+        }
+
+        const m = document.getElementById("purchaseDetailModal");
+        if (!m) return;
+
+        const suppEl = document.getElementById("pdtSupplier");
+        if (suppEl) suppEl.textContent = p.namaSupplier || "Supplier";
+        const invEl = document.getElementById("pdtInvoice");
+        if (invEl) invEl.textContent = p.noFakturSupplier || p.purchaseId;
+        const dateEl = document.getElementById("pdtDate");
+        if (dateEl) dateEl.textContent = p.tanggal || "-";
+
+        const badgeEl = document.getElementById("pdtStatusBadge");
+        if (badgeEl) {
+          const isLunas = Number(p.sisaHutang) <= 0;
+          badgeEl.textContent = isLunas ? "LUNAS" : (p.statusBayar || "Tempo");
+          badgeEl.className = isLunas 
+            ? "inline-block px-2 py-0.5 rounded-full text-[11px] font-bold mt-0.5 bg-emerald-100 text-emerald-800 border border-emerald-300"
+            : "inline-block px-2 py-0.5 rounded-full text-[11px] font-bold mt-0.5 bg-amber-100 text-amber-900 border border-amber-300";
+        }
+
+        const totalEl = document.getElementById("pdtGrandTotal");
+        if (totalEl) totalEl.textContent = `Rp ${Number(p.totalTagihan).toLocaleString('id-ID')}`;
+        const paidEl = document.getElementById("pdtPaid");
+        if (paidEl) paidEl.textContent = `Rp ${Number(p.sudahDibayar).toLocaleString('id-ID')}`;
+        const remEl = document.getElementById("pdtRemaining");
+        if (remEl) remEl.textContent = `Rp ${Number(p.sisaHutang).toLocaleString('id-ID')}`;
+
+        const notesEl = document.getElementById("pdtNotes");
+        if (notesEl) notesEl.textContent = p.catatan || "Tidak ada catatan khusus.";
+
+        const tbody = document.getElementById("pdtItemsTableBody");
+        if (tbody) {
+          const items = Array.isArray(p.items) ? p.items : [];
+          if (items.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="p-3 text-center text-slate-400">Tidak ada rincian item barang</td></tr>`;
+          } else {
+            tbody.innerHTML = items.map((it, idx) => `
+              <tr class="hover:bg-slate-50 transition">
+                <td class="p-2 text-center text-slate-400">${idx + 1}</td>
+                <td class="p-2 font-bold text-slate-800">${it.nama}</td>
+                <td class="p-2 text-center font-bold text-slate-900">${it.qty} ${it.satuan || 'pcs'}</td>
+                <td class="p-2 text-right font-mono text-slate-700">Rp ${Number(it.hargaBeli).toLocaleString('id-ID')}</td>
+                <td class="p-2 text-right font-mono font-bold text-slate-900">Rp ${Number(it.subtotal).toLocaleString('id-ID')}</td>
+              </tr>
+            `).join("");
+          }
+        }
+
+        m.classList.remove("hidden");
+      },
+
+      closeDetailModal() {
+        const m = document.getElementById("purchaseDetailModal");
+        if (m) m.classList.add("hidden");
+      },
+
+      deletePurchase(purchaseId) {
+        if (!confirm(`Hapus catatan faktur ${purchaseId}? (Perhatian: Stok yang sudah masuk tidak akan otomatis dikurangi kembali)`)) {
+          return;
+        }
+
+        let list = this.getPurchases();
+        list = list.filter(p => p.purchaseId !== purchaseId);
+        this.savePurchases(list);
+        this.renderList();
+        UI.toast(`Faktur ${purchaseId} berhasil dihapus dari daftar`, "success");
+
+        const gasUrl = State.gasUrl || CONFIG.DEFAULT_GAS_URL;
+        if (gasUrl) {
+          const token = State.securityToken || CONFIG.DEFAULT_SECURITY_TOKEN || "";
+          fetch(gasUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "delete_purchase",
+              token: token,
+              purchaseId: purchaseId
+            })
+          }).catch(err => {});
+        }
+      }
+    };
+
+    /**
+     * =========================================================================
      * 7. PRODUK MANAGER (CRUD CONTROLLER)
      * =========================================================================
      */
@@ -7171,6 +8290,9 @@
             if (typeof ReturnsManager !== 'undefined') {
               ReturnsManager.fetchReturnsFromCloud(false);
             }
+            if (typeof PurchasesManager !== 'undefined') {
+              PurchasesManager.fetchPurchasesFromCloud(false);
+            }
           } else {
             if (statusEl) statusEl.textContent = "Data Lokal (Atur URL di Pengaturan)";
           }
@@ -7770,6 +8892,9 @@
         App.init();
         ReturnsManager.updateBadge();
         RabManager.updateBadge();
+        if (typeof PurchasesManager !== 'undefined') {
+          PurchasesManager.updateBadge();
+        }
       } catch (err) {
         console.error("Bootstrap App.init error:", err);
       }
